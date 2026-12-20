@@ -2,7 +2,7 @@ namespace linalg_det;
 
 import std;
 import math;
-import .internal.core;
+import .internal.linalg_det_core;
 
 struct DetResult {
     ok:       bool = false,
@@ -25,7 +25,7 @@ fn determinant(a: const f64[:], n: i64) -> DetResult {
         return DetResult { ok: false, rc: 2, .. };
     }
     if n == 2 {
-        let v = core::det2(a[0], a[1], a[2], a[3]);
+        let v = linalg_det_core::det2(a[0], a[1], a[2], a[3]);
         return DetResult { ok: true, rc: 0, value: v, singular: abs(v) < 1.0e-12 };
     }
     var m: f64[36] = [0.0; 36];
