@@ -1,6 +1,6 @@
 # k-linalg-det
 
-K1614 · 行列式 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K1614 · 行列式 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 带部分主元交换符号追踪的高斯消元行列式计算器，精确识别奇异阵（det=0）与非法维度。
 
@@ -11,7 +11,7 @@ K1614 · 行列式 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import linalg_det;`：
 
 ```sh
-k add kense-labs/k-linalg-det --version "^0.1.0"
+k add kense-labs/k-linalg-det --version "^0.1.1"
 k lock
 k audit
 ```
