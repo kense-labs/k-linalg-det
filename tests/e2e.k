@@ -14,5 +14,16 @@ fn main() {
     let s = [2.0, 4.0, 1.0, 2.0];
     let rs = linalg_det::determinant(s[..], 2);
     assert(rs.ok && rs.singular && abs(rs.value) < 1.0e-12);
+
+    let bad_len = linalg_det::determinant(a[..], 2);
+    assert(!bad_len.ok && bad_len.rc == 2);
+    assert(linalg_det::det_diagnostic(0) == "ok");
+    assert(linalg_det::det_diagnostic(2) == "input buffer length mismatch");
+    let s3 = [1.0, 2.0, 3.0, 2.0, 4.0, 6.0, 1.0, 1.0, 1.0];
+    let rs3 = linalg_det::determinant(s3[..], 3);
+    assert(rs3.ok && rs3.singular && abs(rs3.value) < 1.0e-12);
+    let sw = [0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+    let rsw = linalg_det::determinant(sw[..], 3);
+    assert(rsw.ok && !rsw.singular && abs(rsw.value + 1.0) < 1.0e-12);
     print("E2E OK");
 }
