@@ -11,13 +11,13 @@ struct DetResult {
     singular: bool = false,
 }
 
-fn det_diagnostic(rc: i64) -> const u8[:] {
+inline fn det_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid matrix order"; }
     return "input buffer length mismatch";
 }
 
-fn determinant(a: const f64[:], n: i64) -> DetResult {
+inline fn determinant(a: const f64[:], n: i64) -> DetResult {
     if n < 1 || n > 6 {
         return DetResult { ok: false, rc: 1, .. };
     }
@@ -28,14 +28,15 @@ fn determinant(a: const f64[:], n: i64) -> DetResult {
         let v = linalg_det_core::det2(a[0], a[1], a[2], a[3]);
         return DetResult { ok: true, rc: 0, value: v, singular: abs(v) < 1.0e-12 };
     }
-    var m: f64[36] = [0.0; 36];
-    for i in 0..(n * n) { m[i] = a[i]; }
+    var m: f64[64] = [0.0; 64];
+    for i in 0..a.len { m[i & 63] = a[i]; }
     var sign = 1.0;
     for k in 0..n {
+        let kn = k * n;
         var p = k;
-        var best = abs(m[k * n + k]);
+        var best = abs(m[(kn + k) & 63]);
         for i in (k + 1)..n {
-            let v = abs(m[i * n + k]);
+            let v = abs(m[(i * n + k) & 63]);
             if v > best { best = v; p = i; }
         }
         if best < 1.0e-12 {
@@ -43,16 +44,19 @@ fn determinant(a: const f64[:], n: i64) -> DetResult {
         }
         if p != k {
             sign = -sign;
+            let pn = p * n;
             for j in k..n {
-                let t = m[k * n + j]; m[k * n + j] = m[p * n + j]; m[p * n + j] = t;
+                let t = m[(kn + j) & 63]; m[(kn + j) & 63] = m[(pn + j) & 63]; m[(pn + j) & 63] = t;
             }
         }
+        let mkk = m[(kn + k) & 63];
         for i in (k + 1)..n {
-            let f = m[i * n + k] / m[k * n + k];
-            for j in (k + 1)..n { m[i * n + j] -= f * m[k * n + j]; }
+            let in_off = i * n;
+            let f = m[(in_off + k) & 63] / mkk;
+            for j in (k + 1)..n { m[(in_off + j) & 63] -= f * m[(kn + j) & 63]; }
         }
     }
     var prod = sign;
-    for i in 0..n { prod *= m[i * n + i]; }
+    for i in 0..n { prod *= m[(i * n + i) & 63]; }
     return DetResult { ok: true, rc: 0, value: prod, singular: abs(prod) < 1.0e-12 };
 }
